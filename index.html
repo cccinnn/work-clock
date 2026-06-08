@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上下班時間紀錄</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --border: #2a2d35;
+    --accent: #c8f563;
+    --accent-dim: rgba(200, 245, 99, 0.12);
+    --text: #e8eaf0;
+    --muted: #5a5f72;
+    --off: #ff6b6b;
+    --off-dim: rgba(255, 107, 107, 0.12);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200, 245, 99, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200, 245, 99, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .label-row {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .date-display {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .date-display .weekday {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    display: block;
+    margin-top: 6px;
+    font-weight: 400;
+  }
+
+  /* Cards */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  /* Time input */
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .time-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--accent);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    letter-spacing: 0.05em;
+  }
+
+  .time-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+
+  .time-input::-webkit-calendar-picker-indicator {
+    filter: invert(0.8) sepia(1) hue-rotate(50deg);
+    cursor: pointer;
+    opacity: 0.6;
+  }
+
+  .time-input::placeholder {
+    color: var(--muted);
+  }
+
+  /* Off time display */
+  .off-card {
+    border-color: rgba(255, 107, 107, 0.2);
+    background: linear-gradient(135deg, var(--surface) 60%, rgba(255,107,107,0.04));
+  }
+
+  .off-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--off);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-top: 4px;
+  }
+
+  .off-time.empty {
+    font-size: 20px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0;
+  }
+
+  .duration-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    background: var(--off-dim);
+    border: 1px solid rgba(255,107,107,0.2);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--off);
+    letter-spacing: 0.08em;
+  }
+
+  .duration-badge::before {
+    content: '◷';
+    font-size: 13px;
+  }
+
+  /* History */
+  .history-section {
+    margin-top: 40px;
+    animation: fadeUp 0.6s ease 0.35s both;
+  }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .history-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    transition: border-color 0.15s;
+    position: relative;
+  }
+
+  .history-row:hover {
+    border-color: #3a3f4d;
+  }
+
+  .history-row .h-date {
+    color: var(--text);
+    font-size: 11px;
+  }
+
+  .history-row .h-on {
+    color: var(--accent);
+    font-size: 13px;
+  }
+
+  .history-row .h-off {
+    color: var(--off);
+    font-size: 13px;
+  }
+
+  .history-row .delete-btn {
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    background: #ff6b6b22;
+    border: 1px solid rgba(255,107,107,0.3);
+    border-radius: 50%;
+    color: var(--off);
+    font-size: 12px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: background 0.15s;
+  }
+
+  .history-row:hover .delete-btn {
+    display: flex;
+  }
+
+  .delete-btn:hover {
+    background: #ff6b6b44 !important;
+  }
+
+  /* Save button */
+  .save-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(200, 245, 99, 0.3);
+    border-radius: 12px;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  .save-btn:hover {
+    background: rgba(200, 245, 99, 0.18);
+    border-color: rgba(200, 245, 99, 0.5);
+  }
+
+  .save-btn:active {
+    transform: scale(0.98);
+  }
+
+  .save-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--accent);
+    color: #0e0f11;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-weight: 500;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .empty-history {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    padding: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="label-row">工作時間紀錄</div>
+    <div class="date-display" id="dateDisplay">—</div>
+  </div>
+
+  <div class="cards">
+    <!-- On time -->
+    <div class="card">
+      <div class="card-label">開機時間</div>
+      <input type="time" class="time-input" id="onTime" placeholder="--:--">
+    </div>
+
+    <!-- Off time -->
+    <div class="card off-card">
+      <div class="card-label">關機時間（自動計算）</div>
+      <div class="off-time empty" id="offTime">請輸入開機時間</div>
+      <div id="durationBadge" style="display:none" class="duration-badge">工作 7.5 小時</div>
+    </div>
+  </div>
+
+  <button class="save-btn" id="saveBtn" disabled>儲存今日紀錄</button>
+
+  <div class="history-section">
+    <div class="section-title">歷史紀錄</div>
+    <div class="history-list" id="historyList">
+      <div class="empty-history">尚無紀錄</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已儲存 ✓</div>
+
+<script>
+const WEEKDAYS = ['日','一','二','三','四','五','六'];
+
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  const w = WEEKDAYS[d.getDay()];
+  return { date: `${y} / ${m} / ${day}`, weekday: `週${w}` };
+}
+
+function updateDateDisplay() {
+  const now = new Date();
+  const { date, weekday } = formatDate(now);
+  document.getElementById('dateDisplay').innerHTML =
+    `${date}<span class="weekday">${weekday}</span>`;
+}
+
+function addMinutes(timeStr, mins) {
+  const [h, m] = timeStr.split(':').map(Number);
+  const total = h * 60 + m + mins;
+  const nh = Math.floor(total / 60) % 24;
+  const nm = total % 60;
+  return `${String(nh).padStart(2,'0')}:${String(nm).padStart(2,'0')}`;
+}
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+const onInput = document.getElementById('onTime');
+const offDisplay = document.getElementById('offTime');
+const badge = document.getElementById('durationBadge');
+const saveBtn = document.getElementById('saveBtn');
+
+onInput.addEventListener('input', () => {
+  const val = onInput.value;
+  if (val) {
+    const off = addMinutes(val, 450); // 7.5 * 60
+    offDisplay.textContent = off;
+    offDisplay.classList.remove('empty');
+    badge.style.display = 'inline-flex';
+    saveBtn.disabled = false;
+  } else {
+    offDisplay.textContent = '請輸入開機時間';
+    offDisplay.classList.add('empty');
+    badge.style.display = 'none';
+    saveBtn.disabled = true;
+  }
+});
+
+// Load & render history
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('work_history') || '[]'); } catch { return []; }
+}
+
+function saveHistory(data) {
+  localStorage.setItem('work_history', JSON.stringify(data));
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const data = getHistory().slice().reverse(); // newest first
+  if (!data.length) {
+    list.innerHTML = '<div class="empty-history">尚無紀錄</div>';
+    return;
+  }
+  list.innerHTML = data.map((entry, i) => `
+    <div class="history-row">
+      <span class="h-date">${entry.dateLabel} ${entry.weekday}</span>
+      <span class="h-on">${entry.on}</span>
+      <span class="h-off">${entry.off}</span>
+      <button class="delete-btn" onclick="deleteEntry('${entry.key}')">×</button>
+    </div>
+  `).join('');
+}
+
+window.deleteEntry = function(key) {
+  const data = getHistory().filter(e => e.key !== key);
+  saveHistory(data);
+  renderHistory();
+};
+
+saveBtn.addEventListener('click', () => {
+  const onVal = onInput.value;
+  if (!onVal) return;
+  const off = addMinutes(onVal, 450);
+  const d = new Date();
+  const { date, weekday } = formatDate(d);
+  const key = todayKey();
+
+  let data = getHistory().filter(e => e.key !== key); // replace today if exists
+  data.push({ key, dateLabel: date, weekday, on: onVal, off });
+  saveHistory(data);
+  renderHistory();
+
+  // Show toast
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+});
+
+// Pre-fill today if already saved
+function prefillToday() {
+  const data = getHistory();
+  const today = data.find(e => e.key === todayKey());
+  if (today) {
+    onInput.value = today.on;
+    onInput.dispatchEvent(new Event('input'));
+  }
+}
+
+updateDateDisplay();
+setInterval(updateDateDisplay, 60000);
+renderHistory();
+prefillToday();
+</script>
+</body>
+</html>
