@@ -18,6 +18,8 @@
     --muted: #5a5f72;
     --off: #ff6b6b;
     --off-dim: rgba(255, 107, 107, 0.12);
+    --lunch: #7eb8f7;
+    --lunch-dim: rgba(126, 184, 247, 0.12);
   }
 
   body {
@@ -34,7 +36,6 @@
     overflow-x: hidden;
   }
 
-  /* Subtle grid background */
   body::before {
     content: '';
     position: fixed;
@@ -53,7 +54,6 @@
     z-index: 1;
   }
 
-  /* Header */
   .header {
     margin-bottom: 40px;
     animation: fadeUp 0.6s ease both;
@@ -86,7 +86,6 @@
     font-weight: 400;
   }
 
-  /* Cards */
   .cards {
     display: flex;
     flex-direction: column;
@@ -103,6 +102,7 @@
 
   .card:nth-child(1) { animation-delay: 0.1s; }
   .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.25s; }
 
   .card-label {
     font-family: 'DM Mono', monospace;
@@ -111,13 +111,6 @@
     color: var(--muted);
     text-transform: uppercase;
     margin-bottom: 16px;
-  }
-
-  /* Time input */
-  .input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
   }
 
   .time-input {
@@ -147,11 +140,7 @@
     opacity: 0.6;
   }
 
-  .time-input::placeholder {
-    color: var(--muted);
-  }
-
-  /* Off time display */
+  /* Off time card */
   .off-card {
     border-color: rgba(255, 107, 107, 0.2);
     background: linear-gradient(135deg, var(--surface) 60%, rgba(255,107,107,0.04));
@@ -179,19 +168,51 @@
     align-items: center;
     gap: 6px;
     margin-top: 14px;
-    background: var(--off-dim);
-    border: 1px solid rgba(255,107,107,0.2);
     border-radius: 20px;
     padding: 5px 12px;
     font-family: 'DM Mono', monospace;
     font-size: 11px;
-    color: var(--off);
     letter-spacing: 0.08em;
   }
 
   .duration-badge::before {
     content: '◷';
     font-size: 13px;
+  }
+
+  .badge-off {
+    background: var(--off-dim);
+    border: 1px solid rgba(255,107,107,0.2);
+    color: var(--off);
+  }
+
+  /* Lunch card */
+  .lunch-card {
+    border-color: rgba(126, 184, 247, 0.2);
+    background: linear-gradient(135deg, var(--surface) 60%, rgba(126,184,247,0.04));
+  }
+
+  .lunch-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--lunch);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-top: 4px;
+  }
+
+  .lunch-time.empty {
+    font-size: 20px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0;
+  }
+
+  .badge-lunch {
+    background: var(--lunch-dim);
+    border: 1px solid rgba(126,184,247,0.2);
+    color: var(--lunch);
   }
 
   /* History */
@@ -226,10 +247,6 @@
   }
 
   .history-row {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 12px;
     padding: 12px 16px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -241,26 +258,45 @@
     position: relative;
   }
 
-  .history-row:hover {
-    border-color: #3a3f4d;
+  .history-row:hover { border-color: #3a3f4d; }
+
+  .history-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
   }
 
-  .history-row .h-date {
-    color: var(--text);
-    font-size: 11px;
+  .h-date { color: var(--text); font-size: 11px; }
+
+  .history-times {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
   }
 
-  .history-row .h-on {
-    color: var(--accent);
+  .h-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 12px;
     font-size: 13px;
+    font-weight: 400;
   }
 
-  .history-row .h-off {
-    color: var(--off);
-    font-size: 13px;
+  .h-chip-label {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
   }
 
-  .history-row .delete-btn {
+  .h-on  { background: rgba(200,245,99,0.08);  border: 1px solid rgba(200,245,99,0.2);  color: var(--accent); }
+  .h-off { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); color: var(--off); }
+  .h-lunch { background: rgba(126,184,247,0.08); border: 1px solid rgba(126,184,247,0.2); color: var(--lunch); }
+
+  .delete-btn {
     position: absolute;
     right: -8px;
     top: 50%;
@@ -280,15 +316,9 @@
     transition: background 0.15s;
   }
 
-  .history-row:hover .delete-btn {
-    display: flex;
-  }
+  .history-row:hover .delete-btn { display: flex; }
+  .delete-btn:hover { background: #ff6b6b44 !important; }
 
-  .delete-btn:hover {
-    background: #ff6b6b44 !important;
-  }
-
-  /* Save button */
   .save-btn {
     width: 100%;
     margin-top: 20px;
@@ -306,21 +336,10 @@
     animation: fadeUp 0.6s ease 0.3s both;
   }
 
-  .save-btn:hover {
-    background: rgba(200, 245, 99, 0.18);
-    border-color: rgba(200, 245, 99, 0.5);
-  }
+  .save-btn:hover { background: rgba(200,245,99,0.18); border-color: rgba(200,245,99,0.5); }
+  .save-btn:active { transform: scale(0.98); }
+  .save-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-  .save-btn:active {
-    transform: scale(0.98);
-  }
-
-  .save-btn:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-
-  /* Toast */
   .toast {
     position: fixed;
     bottom: 32px;
@@ -339,9 +358,7 @@
     z-index: 100;
   }
 
-  .toast.show {
-    transform: translateX(-50%) translateY(0);
-  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
 
   .empty-history {
     font-family: 'DM Mono', monospace;
@@ -354,7 +371,7 @@
 
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 </style>
 </head>
@@ -375,9 +392,16 @@
 
     <!-- Off time -->
     <div class="card off-card">
-      <div class="card-label">關機時間（自動計算）</div>
+      <div class="card-label">關機時間（開機 + 7.5 小時）</div>
       <div class="off-time empty" id="offTime">請輸入開機時間</div>
-      <div id="durationBadge" style="display:none" class="duration-badge">工作 7.5 小時</div>
+      <div id="offBadge" style="display:none" class="duration-badge badge-off">工作 7.5 小時</div>
+    </div>
+
+    <!-- Lunch time -->
+    <div class="card lunch-card">
+      <div class="card-label">加上午休後關機（再 + 1 小時）</div>
+      <div class="lunch-time empty" id="lunchTime">請輸入開機時間</div>
+      <div id="lunchBadge" style="display:none" class="duration-badge badge-lunch">工作 7.5 小時 + 午休 1 小時</div>
     </div>
   </div>
 
@@ -424,28 +448,41 @@ function todayKey() {
   return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 }
 
-const onInput = document.getElementById('onTime');
-const offDisplay = document.getElementById('offTime');
-const badge = document.getElementById('durationBadge');
-const saveBtn = document.getElementById('saveBtn');
+const onInput      = document.getElementById('onTime');
+const offDisplay   = document.getElementById('offTime');
+const offBadge     = document.getElementById('offBadge');
+const lunchDisplay = document.getElementById('lunchTime');
+const lunchBadge   = document.getElementById('lunchBadge');
+const saveBtn      = document.getElementById('saveBtn');
 
 onInput.addEventListener('input', () => {
   const val = onInput.value;
   if (val) {
-    const off = addMinutes(val, 450); // 7.5 * 60
+    const off   = addMinutes(val, 450);  // +7.5h
+    const lunch = addMinutes(val, 510);  // +8.5h (7.5 + 1)
+
     offDisplay.textContent = off;
     offDisplay.classList.remove('empty');
-    badge.style.display = 'inline-flex';
+    offBadge.style.display = 'inline-flex';
+
+    lunchDisplay.textContent = lunch;
+    lunchDisplay.classList.remove('empty');
+    lunchBadge.style.display = 'inline-flex';
+
     saveBtn.disabled = false;
   } else {
     offDisplay.textContent = '請輸入開機時間';
     offDisplay.classList.add('empty');
-    badge.style.display = 'none';
+    offBadge.style.display = 'none';
+
+    lunchDisplay.textContent = '請輸入開機時間';
+    lunchDisplay.classList.add('empty');
+    lunchBadge.style.display = 'none';
+
     saveBtn.disabled = true;
   }
 });
 
-// Load & render history
 function getHistory() {
   try { return JSON.parse(localStorage.getItem('work_history') || '[]'); } catch { return []; }
 }
@@ -456,16 +493,21 @@ function saveHistory(data) {
 
 function renderHistory() {
   const list = document.getElementById('historyList');
-  const data = getHistory().slice().reverse(); // newest first
+  const data = getHistory().slice().reverse();
   if (!data.length) {
     list.innerHTML = '<div class="empty-history">尚無紀錄</div>';
     return;
   }
-  list.innerHTML = data.map((entry, i) => `
+  list.innerHTML = data.map(entry => `
     <div class="history-row">
-      <span class="h-date">${entry.dateLabel} ${entry.weekday}</span>
-      <span class="h-on">${entry.on}</span>
-      <span class="h-off">${entry.off}</span>
+      <div class="history-top">
+        <span class="h-date">${entry.dateLabel} ${entry.weekday}</span>
+      </div>
+      <div class="history-times">
+        <span class="h-chip h-on"><span class="h-chip-label">開機</span>${entry.on}</span>
+        <span class="h-chip h-off"><span class="h-chip-label">關機</span>${entry.off}</span>
+        <span class="h-chip h-lunch"><span class="h-chip-label">午休後</span>${entry.lunch}</span>
+      </div>
       <button class="delete-btn" onclick="deleteEntry('${entry.key}')">×</button>
     </div>
   `).join('');
@@ -480,23 +522,22 @@ window.deleteEntry = function(key) {
 saveBtn.addEventListener('click', () => {
   const onVal = onInput.value;
   if (!onVal) return;
-  const off = addMinutes(onVal, 450);
+  const off   = addMinutes(onVal, 450);
+  const lunch = addMinutes(onVal, 510);
   const d = new Date();
   const { date, weekday } = formatDate(d);
   const key = todayKey();
 
-  let data = getHistory().filter(e => e.key !== key); // replace today if exists
-  data.push({ key, dateLabel: date, weekday, on: onVal, off });
+  let data = getHistory().filter(e => e.key !== key);
+  data.push({ key, dateLabel: date, weekday, on: onVal, off, lunch });
   saveHistory(data);
   renderHistory();
 
-  // Show toast
   const toast = document.getElementById('toast');
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 2000);
 });
 
-// Pre-fill today if already saved
 function prefillToday() {
   const data = getHistory();
   const today = data.find(e => e.key === todayKey());
